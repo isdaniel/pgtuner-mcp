@@ -726,6 +726,11 @@ Supported PG versions: 14, 15, 16, 17 (e.g., `make up PG=17`).
 
 CI runs the suite on every PR across all four PG versions via `.github/workflows/integration.yml`.
 
+## Resources
+
+- [Blog post]( https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/)
+- [Blog homepage](https://isdaniel.github.io/)
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
