@@ -4,10 +4,9 @@ import pytest
 
 
 class TestCorsConfig:
-    def test_default_uses_localhost_regex(self, monkeypatch):
+    def test_default_uses_localhost_regex(self):
         from pgtuner_mcp.server import _resolve_cors_config
-        monkeypatch.delenv("PGTUNER_CORS_ALLOW_ORIGINS", raising=False)
-        cfg = _resolve_cors_config()
+        cfg = _resolve_cors_config("")
         # Default uses regex (any port) rather than a literal list
         assert cfg["allow_origin_regex"] is not None
         assert "localhost" in cfg["allow_origin_regex"]
@@ -23,28 +22,23 @@ class TestCorsConfig:
         assert rx.match("https://localhost:5173")
         assert not rx.match("http://evil.example")
 
-    def test_explicit_list_preserves_credentials(self, monkeypatch):
+    def test_explicit_list_preserves_credentials(self):
         from pgtuner_mcp.server import _resolve_cors_config
-        monkeypatch.setenv("PGTUNER_CORS_ALLOW_ORIGINS", "https://a.example,https://b.example")
-        cfg = _resolve_cors_config()
+        cfg = _resolve_cors_config("https://a.example,https://b.example")
         assert cfg["allow_origins"] == ["https://a.example", "https://b.example"]
         assert cfg["allow_credentials"] is True
 
-    def test_wildcard_forces_no_credentials(self, monkeypatch):
+    def test_wildcard_forces_no_credentials(self):
         from pgtuner_mcp.server import _resolve_cors_config
-        monkeypatch.setenv("PGTUNER_CORS_ALLOW_ORIGINS", "*")
-        cfg = _resolve_cors_config()
+        cfg = _resolve_cors_config("*")
         assert cfg["allow_origins"] == ["*"]
         assert cfg["allow_credentials"] is False
 
-    def test_wildcard_in_mixed_list_forces_no_credentials(self, monkeypatch):
+    def test_wildcard_in_mixed_list_forces_no_credentials(self):
         """Wildcard appearing alongside other origins must still disable
         allow_credentials — Starlette rejects '*' + credentials at startup."""
         from pgtuner_mcp.server import _resolve_cors_config
-        monkeypatch.setenv(
-            "PGTUNER_CORS_ALLOW_ORIGINS", "https://app.example,*"
-        )
-        cfg = _resolve_cors_config()
+        cfg = _resolve_cors_config("https://app.example,*")
         assert "*" in cfg["allow_origins"]
         assert cfg["allow_credentials"] is False
 

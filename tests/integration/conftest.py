@@ -9,7 +9,6 @@ import pathlib
 import pytest
 import pytest_asyncio
 
-from pgtuner_mcp.services.sql_driver import DbConnPool, SqlDriver
 
 _VERSION_PORT = {"14": "5414", "15": "5415", "16": "5416", "17": "5417"}
 _SEED_DIR = pathlib.Path(__file__).parent / "seed"
@@ -48,6 +47,7 @@ def database_uri() -> str:
 
 @pytest_asyncio.fixture(scope="session")
 async def live_driver(database_uri):
+    from pgtuner_mcp.services.sql_driver import DbConnPool, SqlDriver
     pool = DbConnPool(database_uri)
     await pool.connect()
     driver = SqlDriver(pool)

@@ -43,18 +43,27 @@ class UserFilter:
     _instance: UserFilter | None = None
     _excluded_userids: list[int] | None = None
 
-    def __new__(cls) -> UserFilter:
-        """Singleton pattern to ensure consistent configuration."""
+    def __new__(cls, env_value: str | None = None) -> UserFilter:
+        """Singleton by default; explicit env_value gives an isolated instance (tests)."""
+        if env_value is not None:
+            obj = super().__new__(cls)
+            obj._load_config(env_value)
+            return obj
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._load_config()
         return cls._instance
 
-    def _load_config(self) -> None:
-        """Load and parse the excluded user IDs from environment variable."""
+    def __init__(self, env_value: str | None = None) -> None:
+        pass
+
+    def _load_config(self, env_value: str | None = None) -> None:
+        """Load and parse the excluded user IDs (env var unless injected)."""
         self._excluded_userids = []
 
-        env_value = os.environ.get(EXCLUDE_USERIDS_ENV, "").strip()
+        if env_value is None:
+            env_value = os.environ.get(EXCLUDE_USERIDS_ENV, "")
+        env_value = env_value.strip()
         if not env_value:
             logger.info(f"No {EXCLUDE_USERIDS_ENV} environment variable set, no users will be excluded")
             return

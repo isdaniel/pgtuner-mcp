@@ -194,14 +194,15 @@ def register_all_tools() -> None:
     logger.info(f"Registered {len(tool_handlers)} tool handlers")
 
 
-def _resolve_cors_config() -> dict[str, Any]:
+def _resolve_cors_config(raw: str | None = None) -> dict[str, Any]:
     """Resolve CORS config from env vars with safe defaults.
 
     Default allows any localhost / 127.0.0.1 port via regex.
     An explicit env list uses literal allow_origins matching (no regex).
     Wildcard "*" honored but forces allow_credentials=False.
     """
-    raw = os.environ.get("PGTUNER_CORS_ALLOW_ORIGINS")
+    if raw is None:
+        raw = os.environ.get("PGTUNER_CORS_ALLOW_ORIGINS")
     if not raw:
         # Default: any localhost or 127.0.0.1 port, http or https
         return {
