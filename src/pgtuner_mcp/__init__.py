@@ -6,8 +6,15 @@ A Model Context Protocol (MCP) server for AI-powered PostgreSQL performance tuni
 
 from importlib.metadata import version, PackageNotFoundError
 
-from .server import main
-from .__main__ import run
+def __getattr__(name):
+    # Lazy: importing services must not pull in server/config/deps.
+    if name == "main":
+        from .server import main
+        return main
+    if name == "run":
+        from .__main__ import run
+        return run
+    raise AttributeError(name)
 
 
 def _get_version() -> str:

@@ -10,9 +10,15 @@ authors = [
 ]
 description = "An MCP server for PostgreSQL AI-powered performance tuning with HypoPG support"
 readme = "README.md"
+keywords = ["postgresql", "mcp", "performance-tuning", "database"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Topic :: Software Development :: Libraries",
+]
 requires-python = ">=3.10"
 dependencies = [
-  "mcp[cli]>=1.12.0",
+  "mcp[cli]>=1.12.0,<2",
   "psycopg[binary,pool]>=3.1.0",
   "pglast>=7.10",
 ]
@@ -29,24 +35,27 @@ dev = [
   "ruff>=0.1.0",
 ]
 
+[project.urls]
+Homepage = "https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/"
+Documentation = "https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/"
+Source = "https://github.com/isdaniel/pgtuner_mcp"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/pgtuner_mcp"]
 
 [project.scripts]
 pgtuner_mcp = "pgtuner_mcp:run"
 
-[project.urls]
-Source = "https://github.com/isdaniel/pgtuner_mcp"
-
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_functions = ["test_*"]
+python_files = "test_*.py"
+python_functions = "test_*"
+pythonpath = ["src"]
 markers = [
-    "integration: requires a live PostgreSQL (skip with -m 'not integration')",
-    "pg14_plus: skip if PG < 14",
-    "pg16_plus: skip if PG < 16",
+  "integration: requires a live PostgreSQL (skip with -m 'not integration')",
+  "pg14_plus: skip if PG < 14",
+  "pg16_plus: skip if PG < 16",
 ]
 addopts = "-m 'not integration'"
 

@@ -93,3 +93,17 @@ def mock_db_pool():
     pool.close = AsyncMock()
     pool.get_pool = MagicMock(return_value=AsyncMock())
     return pool
+
+
+@pytest.fixture(autouse=True)
+def _isolate_env(monkeypatch):
+    """Unit tests must not depend on developer/CI config env."""
+    for k in list(__import__("os").environ):
+        if k.startswith("PGTUNER_") or k in ("DATABASE_URL",):
+            monkeypatch.delenv(k, raising=False)
+    yield
+    try:
+        from pgtuner_mcp.services.user_filter import UserFilter
+        UserFilter._instance = None
+    except Exception:
+        pass
